@@ -12,16 +12,22 @@
 <body>
 <header class="site-header">
   <div class="bar"><a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true">≋</span> Laboratorio de mareas</a>
-    <a class="source" href="https://github.com/IsSantiagoFL/simulacion-computacional-tidal/blob/main/docs/etapa-5-informe-final.md">Informe del modelo</a>
+    <div class="header-actions">
+      <a class="source" href="https://github.com/IsSantiagoFL/simulacion-computacional-tidal/blob/main/docs/etapa-5-informe-final.md">Informe del modelo</a>
+      <button class="outline" type="button" id="open-details">Detalles</button>
+    </div>
   </div>
 </header>
 <main id="inicio">
   <section class="intro" aria-labelledby="title">
-    <div class="eyebrow">GARRETT Y CUMMINS · 2007</div>
     <h1 id="title">Simulador mareomotriz</h1>
-    <p>Explora cómo el bloqueo del canal cambia la potencia, el empuje y la superficie del agua.</p>
+    <p>Modelo de Garrett y Cummins · 2007</p>
   </section>
-  <div class="workspace">
+  <nav class="mobile-tabs" aria-label="Vista del simulador">
+    <button type="button" data-panel="results" aria-pressed="true">Simulación</button>
+    <button type="button" data-panel="controls" aria-pressed="false">Parámetros</button>
+  </nav>
+  <div class="workspace" id="workspace" data-panel="results">
     <aside class="panel controls" aria-labelledby="controls-title">
       <div class="panel-top"><h2 id="controls-title">Parámetros</h2><button type="button" class="text-button" id="reset">Restablecer</button></div>
       <label class="select-label" for="scenario">Condición hidráulica</label>
@@ -59,15 +65,7 @@
         <div><label for="load" id="load-label">Relación de estela</label><output id="load-out" for="load"></output></div>
         <input id="load" type="range" min="0" max="1" step="0.001" value="0.333">
       </div>
-      <details class="advanced">
-        <summary>Ajustes avanzados</summary>
-        <div class="slider">
-          <div><label for="density">Densidad del agua</label><output id="density-out" for="density"></output></div>
-          <input id="density" type="range" min="990" max="1100" step="1" value="1025">
-        </div>
-        <label class="select-label" for="guide">Guía de descenso relativo</label>
-        <select id="guide"><option value=".01">1 % del tirante</option><option value=".05" selected>5 % del tirante</option><option value=".1">10 % del tirante</option></select>
-      </details>
+      <button class="outline advanced-trigger" type="button" id="open-advanced">Ajustes avanzados</button>
     </aside>
     <section class="results" aria-label="Resultados del punto de operación">
       <div class="channel-card">
@@ -87,9 +85,7 @@
         <div><span>Bypass · u₄</span><strong id="u4"></strong></div>
       </div>
       <div class="notice" id="status" role="status"></div>
-    </section>
-  </div>
-  <section class="panel plot-panel" aria-labelledby="plot-title">
+      <section class="panel plot-panel" aria-labelledby="plot-title">
     <div class="plot-heading"><div><h2 id="plot-title">Barrido del modelo</h2><p id="plot-description"></p></div><button type="button" class="outline" id="export">Descargar CSV</button></div>
     <div class="plot-options">
       <div class="metrics" role="group" aria-label="Magnitud graficada">
@@ -106,14 +102,31 @@
     </div>
     <div class="chart-legend" id="legend"></div>
     <p class="chart-note" id="chart-note"></p>
-  </section>
-  <details class="panel technical">
-    <summary>Resultados detallados y supuestos</summary>
-    <dl id="details-list"></dl>
-    <p>El modelo supone flujo estacionario, disco ideal y sección aproximadamente constante. La guía de descenso es orientativa. Su cumplimiento comprueba el descenso relativo, mientras que la elección del cierre hidráulico depende del canal.</p>
-    <p><a href="https://doi.org/10.1017/S0022112007007781">Artículo original de Garrett y Cummins</a></p>
-  </details>
+      </section>
+    </section>
+  </div>
 </main>
-<footer><span>Laboratorio de mareas</span><a href="https://github.com/IsSantiagoFL/simulacion-computacional-tidal">Código y resultados en GitHub</a></footer>
+<dialog class="panel technical" id="advanced-dialog" aria-labelledby="advanced-title">
+  <div class="dialog-heading">
+    <h2 id="advanced-title">Ajustes avanzados</h2>
+    <form method="dialog"><button class="outline">Cerrar</button></form>
+  </div>
+  <div class="slider">
+    <div><label for="density">Densidad del agua</label><output id="density-out" for="density"></output></div>
+    <input id="density" type="range" min="990" max="1100" step="1" value="1025">
+  </div>
+  <label class="select-label" for="guide">Guía de descenso relativo</label>
+  <select id="guide"><option value=".01">1 % del tirante</option><option value=".05" selected>5 % del tirante</option><option value=".1">10 % del tirante</option></select>
+</dialog>
+<dialog class="panel technical" id="details-dialog" aria-labelledby="details-title">
+  <div class="dialog-heading">
+    <h2 id="details-title">Resultados detallados y supuestos</h2>
+    <form method="dialog"><button class="outline">Cerrar</button></form>
+  </div>
+  <dl id="details-list"></dl>
+  <p>El modelo supone flujo estacionario, disco ideal y sección aproximadamente constante. La guía de descenso es orientativa. Su cumplimiento comprueba el descenso relativo, mientras que la elección del cierre hidráulico depende del canal.</p>
+  <p><a href="https://doi.org/10.1017/S0022112007007781">Artículo original de Garrett y Cummins</a></p>
+  <p><a href="https://github.com/IsSantiagoFL/simulacion-computacional-tidal">Código y resultados en GitHub</a></p>
+</dialog>
 </body>
 </html>
