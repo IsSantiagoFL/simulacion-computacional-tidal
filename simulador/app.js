@@ -141,7 +141,8 @@ function niceStep(value) {
 
 function drawChart() {
   const { ctx, w, h } = prepare($("chart"));
-  const left = 54, top = 30, right = w - 12, bottom = h - 37;
+  if (w < 100 || h < 74) return;
+  const left = w < 450 ? 42 : 54, top = 22, right = w - 12, bottom = h - 26;
   const { x, limit, lower, series, selection } = chartData;
   const values = series.flatMap(line => line.data);
   if (metric === "drop") values.push(model.guide * 100);
@@ -219,9 +220,11 @@ function drawFlow(time) {
   if (!result) return;
   const { ctx, w, h } = prepare($("flow"));
   const margin = Math.max(17, w * .05), far = w - margin, turbine = w * .42;
-  const center = h * .55, half = h * .27;
+  if (w < 100 || h < 28) return;
+  const showLabels = h >= 70;
+  const center = h * (showLabels ? .55 : .5), half = h * (showLabels ? .28 : .40);
   const rotor = half * model.blockage, wake = half * result.wakeArea;
-  const header = Math.max(25, center - half - 22);
+  const header = Math.max(12, center - half - 8);
   ctx.fillStyle = "#143046";
   ctx.fillRect(margin, center - half, far - margin, 2 * half);
   ctx.save();
@@ -252,12 +255,13 @@ function drawFlow(time) {
   }
   ctx.strokeStyle = "#62eee0"; ctx.lineWidth = 4.2; ctx.lineCap = "round";
   ctx.beginPath(); ctx.moveTo(turbine, center - Math.max(2, rotor)); ctx.lineTo(turbine, center + Math.max(2, rotor)); ctx.stroke();
-  ctx.font = "650 12px system-ui"; ctx.textAlign = "left"; ctx.fillStyle = "#d2e5f4";
+  if (!showLabels) return;
+  ctx.font = "650 11px system-ui"; ctx.textAlign = "left"; ctx.fillStyle = "#d2e5f4";
   ctx.fillText("Entrada", margin, header);
   ctx.textAlign = "center"; ctx.fillStyle = "#82eee2"; ctx.fillText("Rotor", turbine, header);
   ctx.textAlign = "right"; ctx.fillStyle = "#d2e5f4"; ctx.fillText("Estela y bypass", far, header);
   ctx.fillStyle = "#b5cfe8"; ctx.font = "12px system-ui"; ctx.textAlign = "center";
-  ctx.fillText(number(model.blockage * 100, 0) + " % de bloqueo", turbine, center + half + 21);
+  ctx.fillText(number(model.blockage * 100, 0) + " % de bloqueo", turbine, center + half + Math.min(16, h * .14));
 }
 
 function update() {
@@ -337,7 +341,21 @@ $("chart").addEventListener("keydown", event => {
   showPoint(Math.max(0, Math.min(chartData.x.length - 1, index + (event.key === "ArrowRight" ? 1 : -1))));
 });
 $("export").addEventListener("click", exportCsv);
-new ResizeObserver(schedule).observe($("chart"));
+$("open-advanced").addEventListener("click", () => $("advanced-dialog").showModal());
+$("open-details").addEventListener("click", () => $("details-dialog").showModal());
+for (const button of document.querySelectorAll("[data-panel]")) {
+  if (button.tagName !== "BUTTON") continue;
+  button.addEventListener("click", () => {
+    $("workspace").dataset.panel = button.dataset.panel;
+    for (const tab of document.querySelectorAll(".mobile-tabs button")) {
+      tab.setAttribute("aria-pressed", String(tab === button));
+    }
+    schedule();
+  });
+}
+const resize = new ResizeObserver(schedule);
+resize.observe($("chart"));
+resize.observe($("flow"));
 update();
 let previousFrame = 0;
 function animate(time) {
