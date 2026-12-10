@@ -4,7 +4,7 @@ Modelamiento físico-matemático e implementación computacional del efecto de b
 
 ## Simulador interactivo
 
-El [código de la página](simulador/) permite explorar los dos cierres del modelo, ajustar la carga, comparar gráficas y exportar barridos en CSV. Para ejecutarlo localmente, descarga el repositorio y abre `simulador/index.html` en el navegador.
+El [código de la página](simulador/) permite explorar los dos cierres del modelo, ajustar la carga, comparar gráficas y exportar barridos en CSV. La [guía de edición y pruebas](simulador/README.md) indica qué cambiar en cada archivo y cómo ejecutarlo localmente.
 
 ## Etapa 1 · Modelo físico-matemático
 
