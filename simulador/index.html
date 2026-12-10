@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Simula el efecto de bloqueo en una turbina mareomotriz con el modelo de Garrett y Cummins.">
+<title>Laboratorio de mareas · Simulador mareomotriz</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="model.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="bar"><a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true">≋</span> Laboratorio de mareas</a>
+    <a class="source" href="https://github.com/IsSantiagoFL/simulacion-computacional-tidal/blob/main/docs/etapa-5-informe-final.md">Informe del modelo</a>
+  </div>
+</header>
+<main id="inicio">
+  <section class="intro" aria-labelledby="title">
+    <div class="eyebrow">GARRETT Y CUMMINS · 2007</div>
+    <h1 id="title">Simulador mareomotriz</h1>
+    <p>Explora cómo el bloqueo del canal cambia la potencia, el empuje y la superficie del agua.</p>
+  </section>
+  <div class="workspace">
+    <aside class="panel controls" aria-labelledby="controls-title">
+      <div class="panel-top"><h2 id="controls-title">Parámetros</h2><button type="button" class="text-button" id="reset">Restablecer</button></div>
+      <label class="select-label" for="scenario">Condición hidráulica</label>
+      <select id="scenario"><option value="inlet">Velocidad de entrada fija</option><option value="exit">Control por salida</option></select>
+      <div class="slider">
+        <div><label for="block">Bloqueo del canal</label><output id="block-out" for="block"></output></div>
+        <input id="block" type="range" min="1" max="95" step="1" value="20">
+        <div class="range-labels"><span>1 %</span><span>95 %</span></div>
+      </div>
+      <div class="slider" id="speed-field">
+        <div><label for="speed">Velocidad de entrada</label><output id="speed-out" for="speed"></output></div>
+        <input id="speed" type="range" min="0.2" max="5" step="0.1" value="2">
+      </div>
+      <div class="slider" id="head-field" hidden>
+        <div><label for="head">Desnivel entre cuencas</label><output id="head-out" for="head"></output></div>
+        <input id="head" type="range" min="0.01" max="1.3" step="0.001" value="0.204">
+      </div>
+      <div class="slider">
+        <div><label for="depth">Profundidad</label><output id="depth-out" for="depth"></output></div>
+        <input id="depth" type="range" min="2" max="100" step="1" value="20">
+      </div>
+      <div class="slider">
+        <div><label for="area">Sección del canal</label><output id="area-out" for="area"></output></div>
+        <input id="area" type="range" min="10" max="500" step="5" value="100">
+      </div>
+      <div class="rotor-summary">Área del rotor <strong id="rotor-area"></strong></div>
+      <fieldset>
+        <legend>Carga de la turbina</legend>
+        <div class="segmented">
+          <label><input type="radio" name="load-mode" value="optimal" checked><span>Óptima</span></label>
+          <label><input type="radio" name="load-mode" value="manual"><span>Manual</span></label>
+        </div>
+      </fieldset>
+      <div class="slider" id="load-field" hidden>
+        <div><label for="load" id="load-label">Relación de estela</label><output id="load-out" for="load"></output></div>
+        <input id="load" type="range" min="0" max="1" step="0.001" value="0.333">
+      </div>
+      <details class="advanced">
+        <summary>Ajustes avanzados</summary>
+        <div class="slider">
+          <div><label for="density">Densidad del agua</label><output id="density-out" for="density"></output></div>
+          <input id="density" type="range" min="990" max="1100" step="1" value="1025">
+        </div>
+        <label class="select-label" for="guide">Guía de descenso relativo</label>
+        <select id="guide"><option value=".01">1 % del tirante</option><option value=".05" selected>5 % del tirante</option><option value=".1">10 % del tirante</option></select>
+      </details>
+    </aside>
+    <section class="results" aria-label="Resultados del punto de operación">
+      <div class="channel-card">
+        <div class="channel-heading"><div><span class="eyebrow">DISCO ACTUADOR</span><h2>Flujo a través del canal</h2></div><span id="scenario-chip" class="chip"></span></div>
+        <canvas id="flow" role="img" aria-label="Esquema del canal con entrada, disco, estela y bypass"></canvas>
+        <div class="flow-legend"><span><i class="teal"></i> Bypass</span><span><i class="blue"></i> Estela</span><span>Esquema en planta</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Potencia mecánica</span><strong id="power-val"></strong><small id="cp-val"></small></div>
+        <div class="stat"><span>Empuje axial</span><strong id="force-val"></strong><small id="ct-val"></small></div>
+        <div class="stat"><span>Descenso relativo</span><strong id="drop-val"></strong><small id="drop-m-val"></small></div>
+      </div>
+      <div class="panel operating">
+        <div><span>Entrada · u₀</span><strong id="u0"></strong></div>
+        <div><span>Disco · u₁</span><strong id="u1"></strong></div>
+        <div><span>Estela · u₃</span><strong id="u3"></strong></div>
+        <div><span>Bypass · u₄</span><strong id="u4"></strong></div>
+      </div>
+      <div class="notice" id="status" role="status"></div>
+    </section>
+  </div>
+  <section class="panel plot-panel" aria-labelledby="plot-title">
+    <div class="plot-heading"><div><h2 id="plot-title">Barrido del modelo</h2><p id="plot-description"></p></div><button type="button" class="outline" id="export">Descargar CSV</button></div>
+    <div class="plot-options">
+      <div class="metrics" role="group" aria-label="Magnitud graficada">
+        <button type="button" data-metric="power" aria-pressed="true">Potencia</button>
+        <button type="button" data-metric="force" aria-pressed="false">Empuje</button>
+        <button type="button" data-metric="speeds" aria-pressed="false">Velocidades</button>
+        <button type="button" data-metric="drop" aria-pressed="false">Descenso</button>
+      </div>
+      <label class="view-control" for="view"><span>Eje horizontal</span><select id="view"><option value="blockage">Bloqueo del canal</option><option value="load">Carga de la turbina</option></select></label>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="chart" tabindex="0" role="img" aria-label="Gráfica interactiva del barrido del modelo. Usa las flechas izquierda y derecha para leer puntos."></canvas>
+      <div id="tooltip" class="tooltip" role="status" hidden></div>
+    </div>
+    <div class="chart-legend" id="legend"></div>
+    <p class="chart-note" id="chart-note"></p>
+  </section>
+  <details class="panel technical">
+    <summary>Resultados detallados y supuestos</summary>
+    <dl id="details-list"></dl>
+    <p>El modelo supone flujo estacionario, disco ideal y sección aproximadamente constante. La guía de descenso es orientativa. Su cumplimiento comprueba el descenso relativo, mientras que la elección del cierre hidráulico depende del canal.</p>
+    <p><a href="https://doi.org/10.1017/S0022112007007781">Artículo original de Garrett y Cummins</a></p>
+  </details>
+</main>
+<footer><span>Laboratorio de mareas</span><a href="https://github.com/IsSantiagoFL/simulacion-computacional-tidal">Código y resultados en GitHub</a></footer>
+</body>
+</html>
