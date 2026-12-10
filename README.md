@@ -46,3 +46,7 @@ Las pruebas verifican los balances en ambos escenarios, la concordancia de los c
 ## Etapa 4 · Sensibilidad del descenso de superficie
 
 [Informe de sensibilidad](docs/etapa-4-sensibilidad.md) y [curvas límite](resultados/etapa-4/limites-de-descenso.svg) para tres guías de descenso relativo al variar el bloqueo, la velocidad y la profundidad.
+
+## Etapa 5 · Informe final
+
+[Informe técnico final](docs/etapa-5-informe-final.md). Integra el modelo, la reproducción de la figura 2, la comparación entre cierres y el análisis de sensibilidad con los datos y scripts del repositorio.
