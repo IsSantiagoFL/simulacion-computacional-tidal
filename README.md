@@ -42,3 +42,7 @@ Las pruebas verifican los balances en ambos escenarios, la concordancia de los c
 ## Etapa 3 · Figuras y comparación de los escenarios
 
 [Informe, resultados y reproducción](docs/etapa-3-validacion-y-comparacion.md). Incluye la [figura 2 reconstruida](resultados/etapa-3/figura-2.svg) y la [comparación de potencia, empuje y descenso de superficie](resultados/etapa-3/comparacion.svg) al variar el bloqueo.
+
+## Etapa 4 · Sensibilidad del descenso de superficie
+
+[Informe de sensibilidad](docs/etapa-4-sensibilidad.md) y [curvas límite](resultados/etapa-4/limites-de-descenso.svg) para tres guías de descenso relativo al variar el bloqueo, la velocidad y la profundidad.
