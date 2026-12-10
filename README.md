@@ -38,3 +38,7 @@ python3 -m unittest -v
 ```
 
 Las pruebas verifican los balances en ambos escenarios, la concordancia de los cierres al evaluar un mismo punto de operación, los máximos de potencia, el límite de Lanchester–Betz y el signo de la caída de presión documentado en la etapa 1.
+
+## Etapa 3 · Figuras y comparación de los escenarios
+
+[Informe, resultados y reproducción](docs/etapa-3-validacion-y-comparacion.md). Incluye la [figura 2 reconstruida](resultados/etapa-3/figura-2.svg) y la [comparación de potencia, empuje y descenso de superficie](resultados/etapa-3/comparacion.svg) al variar el bloqueo.
